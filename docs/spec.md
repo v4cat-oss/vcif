@@ -71,6 +71,16 @@ Each kind maps to a **profile schema** in `src/vcif/schemas/profiles/`
 that adds stricter required-fields rules over the core. The validator
 runs both passes.
 
+> **Group-theoretic reading**: the patch profile is the **operation-log
+> carrier** — the group-faithful element `h ∈ H = ℤ^𝔄`. The snapshot,
+> closure-report, and residue-report profiles are *projections* of it
+> at successively-deeper quotients (`π(h)` → `χ_{A,B}(π(h))` → further
+> cell-projections). VCIF's six profiles factor along this
+> projection-depth axis, with patch at the group-faithful bottom.
+> See v4cat [`theory.md` § 15](https://github.com/v4cat-oss/v4cat/blob/main/src/v4cat/theory.md)
+> and [`shadow_assertion_history_group.md`](https://github.com/v4cat-oss/v4cat/blob/main/cotype/shadow_assertion_history_group.md)
+> for the algebraic basis.
+
 ## 3. IDs
 
 Every catalogue-citable object carries an `id` matching:
