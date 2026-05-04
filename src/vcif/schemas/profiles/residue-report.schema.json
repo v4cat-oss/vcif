@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://v4cat-oss.github.io/vcif/schemas/profiles/residue-report.schema.json",
+  "title": "VCIF v4cat.residue-report profile",
+  "description": "Reports residues from a prior closure run. residues array is required and non-empty; each cites a cover and cell.",
+  "$ref": "../vcif-1.0.schema.json",
+  "type": "object",
+  "properties": {
+    "kind": { "const": "v4cat.residue-report" },
+    "residues": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "../vcif-1.0.schema.json#/$defs/residue" },
+      "uniqueItems": true
+    }
+  },
+  "required": ["residues"]
+}

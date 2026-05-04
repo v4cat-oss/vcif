@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://v4cat-oss.github.io/vcif/schemas/profiles/patch.schema.json",
+  "title": "VCIF v4cat.patch profile",
+  "description": "Additive patch against an existing catalogue. nodes and edges are interpreted as net-new entries; semantic validation enforces no-collision with existing IDs unless idempotent.",
+  "$ref": "../vcif-1.0.schema.json",
+  "type": "object",
+  "properties": {
+    "kind": { "const": "v4cat.patch" }
+  }
+}

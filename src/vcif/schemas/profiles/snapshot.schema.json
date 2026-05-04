@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://v4cat-oss.github.io/vcif/schemas/profiles/snapshot.schema.json",
+  "title": "VCIF v4cat.snapshot profile",
+  "description": "Full-state snapshot of a v4cat catalogue. Tightens the core schema by pinning kind to v4cat.snapshot and disallowing patch-only fields.",
+  "$ref": "../vcif-1.0.schema.json",
+  "type": "object",
+  "properties": {
+    "kind": { "const": "v4cat.snapshot" }
+  },
+  "required": ["nodes", "edges"]
+}

@@ -1,0 +1,69 @@
+{
+  "vcif_version": "1.0",
+  "kind": "v4cat.closure-report",
+  "id": "vcif:closure:HF-DBE",
+  "metadata": {
+    "title": "Hosted DBE framework closure report",
+    "created_by": "hosted-framework-closure"
+  },
+  "scope": {
+    "universe": "U-HF-DBE-claims",
+    "policy": "closed"
+  },
+  "vocabulary": {
+    "node_kinds": [
+      { "id": "hosted-framework", "label": "Hosted framework" },
+      { "id": "framework-claim", "label": "Framework claim" }
+    ],
+    "edge_kinds": [
+      { "id": "source-declares", "label": "source declares" },
+      { "id": "catalogue-represents", "label": "catalogue represents" },
+      { "id": "accountable-for", "label": "accountable for" }
+    ],
+    "cell_kinds": ["00", "01", "10", "11"]
+  },
+  "nodes": [
+    { "id": "HF-DBE", "label": "decomposable-by-entailment", "kind": "hosted-framework" },
+    { "id": "CLAIM-DBE-produces-shadows", "label": "DBE produces externalized shadows", "kind": "framework-claim" }
+  ],
+  "edges": [
+    { "source": "HF-DBE", "target": "CLAIM-DBE-produces-shadows", "kind": "source-declares" },
+    { "source": "HF-DBE", "target": "CLAIM-DBE-produces-shadows", "kind": "catalogue-represents" },
+    { "source": "HF-DBE", "target": "CLAIM-DBE-produces-shadows", "kind": "accountable-for" }
+  ],
+  "covers": [
+    {
+      "id": "cover:HF-DBE-closure",
+      "label": "DBE source-vs-catalogue closure",
+      "universe": {
+        "op": "literal",
+        "items": ["CLAIM-DBE-produces-shadows"]
+      },
+      "left": {
+        "op": "literal",
+        "items": ["CLAIM-DBE-produces-shadows"]
+      },
+      "right": {
+        "op": "literal",
+        "items": ["CLAIM-DBE-produces-shadows"]
+      },
+      "cells": {
+        "00": [],
+        "01": [],
+        "10": [],
+        "11": ["CLAIM-DBE-produces-shadows"]
+      }
+    }
+  ],
+  "expectations": [
+    {
+      "id": "expectation:HF-DBE-closed",
+      "cover": "cover:HF-DBE-closure",
+      "expect": {
+        "00": "empty",
+        "01": "empty",
+        "10": "empty"
+      }
+    }
+  ]
+}

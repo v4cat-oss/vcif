@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://v4cat-oss.github.io/vcif/schemas/profiles/recognizer-package.schema.json",
+  "title": "VCIF v4cat.recognizer-package profile",
+  "description": "A bundle of tensions (recognizers) plus the vocabulary they presuppose. tensions array is required and non-empty.",
+  "$ref": "../vcif-1.0.schema.json",
+  "type": "object",
+  "properties": {
+    "kind": { "const": "v4cat.recognizer-package" },
+    "tensions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "../vcif-1.0.schema.json#/$defs/tension" },
+      "uniqueItems": true
+    }
+  },
+  "required": ["tensions"]
+}

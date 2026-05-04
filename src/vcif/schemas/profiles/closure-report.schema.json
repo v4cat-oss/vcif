@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://v4cat-oss.github.io/vcif/schemas/profiles/closure-report.schema.json",
+  "title": "VCIF v4cat.closure-report profile",
+  "description": "Reports the four V₄ cells of one or more covers + the result of evaluating expectations against them.",
+  "$ref": "../vcif-1.0.schema.json",
+  "type": "object",
+  "properties": {
+    "kind": { "const": "v4cat.closure-report" },
+    "covers": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "../vcif-1.0.schema.json#/$defs/cover" },
+      "uniqueItems": true
+    }
+  },
+  "required": ["covers"]
+}

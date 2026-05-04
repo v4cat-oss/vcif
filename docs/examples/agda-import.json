@@ -1,0 +1,49 @@
+{
+  "vcif_version": "1.0",
+  "kind": "v4cat.snapshot",
+  "id": "vcif:agda:Data.List",
+  "metadata": {
+    "title": "Agda Data.List raw incidence import",
+    "created_by": "agda_to_catalog.py",
+    "source": {
+      "kind": "agda-json",
+      "uri": "Data/List.json"
+    }
+  },
+  "scope": {
+    "universe": "U-agda-Data.List",
+    "policy": "bounded-by-document",
+    "members": [
+      "mod:Data.List",
+      "def:Data.List.map",
+      "name:map",
+      "kind:AgdaModule",
+      "kind:AgdaDefinition"
+    ]
+  },
+  "vocabulary": {
+    "node_kinds": [
+      { "id": "agda-module", "label": "Agda module" },
+      { "id": "agda-definition", "label": "Agda definition" },
+      { "id": "agda-name", "label": "Agda name anchor" },
+      { "id": "agda-kind", "label": "Agda kind anchor" }
+    ],
+    "edge_kinds": [
+      { "id": "has-kind", "label": "has kind" },
+      { "id": "contains-def", "label": "contains definition" },
+      { "id": "defines-name", "label": "defines name" }
+    ],
+    "cell_kinds": ["00", "01", "10", "11"]
+  },
+  "nodes": [
+    { "id": "mod:Data.List", "label": "Data.List", "kind": "agda-module" },
+    { "id": "def:Data.List.map", "label": "map", "kind": "agda-definition", "attrs": { "agda-name": "map" } },
+    { "id": "name:map", "label": "map", "kind": "agda-name" },
+    { "id": "kind:AgdaDefinition", "label": "AgdaDefinition", "kind": "agda-kind" }
+  ],
+  "edges": [
+    { "source": "mod:Data.List", "target": "def:Data.List.map", "kind": "contains-def" },
+    { "source": "def:Data.List.map", "target": "name:map", "kind": "defines-name" },
+    { "source": "def:Data.List.map", "target": "kind:AgdaDefinition", "kind": "has-kind" }
+  ]
+}

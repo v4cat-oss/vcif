@@ -1,0 +1,673 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://v4cat-oss.github.io/vcif/schemas/vcif-1.0.schema.json",
+  "title": "VCIF 1.0 — v4cat Interchange Format (core)",
+  "description": "Canonical JSON Schema for VCIF documents. Profile schemas in profiles/ tighten the constraints on `kind`-specific shapes and reference the $defs here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "vcif_version",
+    "kind",
+    "id",
+    "metadata",
+    "scope",
+    "vocabulary",
+    "nodes",
+    "edges"
+  ],
+  "properties": {
+    "vcif_version": { "const": "1.0" },
+    "kind": {
+      "enum": [
+        "v4cat.snapshot",
+        "v4cat.patch",
+        "v4cat.vocabulary",
+        "v4cat.recognizer-package",
+        "v4cat.closure-report",
+        "v4cat.residue-report"
+      ]
+    },
+    "id":           { "$ref": "#/$defs/id" },
+    "metadata":     { "$ref": "#/$defs/metadata" },
+    "scope":        { "$ref": "#/$defs/scope" },
+    "vocabulary":   { "$ref": "#/$defs/vocabulary" },
+    "nodes":        { "$ref": "#/$defs/node_array" },
+    "edges":        { "$ref": "#/$defs/edge_array" },
+    "covers":       { "$ref": "#/$defs/cover_array" },
+    "projections":  { "$ref": "#/$defs/projection_array" },
+    "tensions":     { "$ref": "#/$defs/tension_array" },
+    "derivations":  { "$ref": "#/$defs/derivation_array" },
+    "residues":     { "$ref": "#/$defs/residue_array" },
+    "expectations": { "$ref": "#/$defs/expectation_array" }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:/#@+-]*$"
+    },
+    "param_name": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+    },
+    "id_array": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/id" },
+      "uniqueItems": true
+    },
+    "hash": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "value"],
+      "properties": {
+        "algorithm": { "enum": ["sha256", "sha512"] },
+        "value": { "type": "string", "pattern": "^[A-Fa-f0-9]+$" }
+      }
+    },
+    "attrs": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          { "type": "string" },
+          { "type": "number" },
+          { "type": "integer" },
+          { "type": "boolean" },
+          { "type": "null" },
+          {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                { "type": "string" },
+                { "type": "number" },
+                { "type": "integer" },
+                { "type": "boolean" },
+                { "type": "null" }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "created_by": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "manual",
+                "agda-json",
+                "v4cat-export",
+                "skill-document",
+                "recognizer",
+                "closure-report",
+                "other"
+              ]
+            },
+            "uri": { "type": "string" },
+            "content_hash": { "$ref": "#/$defs/hash" }
+          }
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["universe", "policy"],
+      "properties": {
+        "universe": { "$ref": "#/$defs/id" },
+        "policy": {
+          "enum": ["open", "closed", "bounded-by-document", "external"]
+        },
+        "description": { "type": "string" },
+        "members": { "$ref": "#/$defs/id_array" },
+        "external_ref": { "$ref": "#/$defs/id" }
+      }
+    },
+    "vocabulary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["node_kinds", "edge_kinds", "cell_kinds"],
+      "properties": {
+        "node_kinds": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/node_kind_decl" },
+          "uniqueItems": true
+        },
+        "edge_kinds": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/edge_kind_decl" },
+          "uniqueItems": true
+        },
+        "cell_kinds": {
+          "type": "array",
+          "prefixItems": [
+            { "const": "00" },
+            { "const": "01" },
+            { "const": "10" },
+            { "const": "11" }
+          ],
+          "items": false
+        }
+      }
+    },
+    "node_kind_decl": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label": { "type": "string" },
+        "description": { "type": "string" }
+      }
+    },
+    "edge_kind_decl": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label": { "type": "string" },
+        "source_kind": { "$ref": "#/$defs/id" },
+        "target_kind": { "$ref": "#/$defs/id" },
+        "description": { "type": "string" },
+        "cardinality": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "min": { "type": "integer", "minimum": 0 },
+            "max": {
+              "anyOf": [
+                { "type": "integer", "minimum": 0 },
+                { "const": "*" }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source_id": { "$ref": "#/$defs/id" },
+        "source_kind": {
+          "enum": [
+            "manual",
+            "importer",
+            "recognizer",
+            "vql",
+            "closure-check",
+            "external"
+          ]
+        },
+        "source_location": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "file": { "type": "string" },
+            "line_start": { "type": "integer", "minimum": 1 },
+            "line_end": { "type": "integer", "minimum": 1 },
+            "json_pointer": { "type": "string" }
+          }
+        },
+        "content_hash": { "$ref": "#/$defs/hash" }
+      }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "kind"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label": { "type": "string", "minLength": 1 },
+        "kind": { "$ref": "#/$defs/id" },
+        "attrs": { "$ref": "#/$defs/attrs" },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "node_array": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/node" },
+      "uniqueItems": true
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "target", "kind"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "source": { "$ref": "#/$defs/id" },
+        "target": { "$ref": "#/$defs/id" },
+        "kind": { "$ref": "#/$defs/id" },
+        "attrs": { "$ref": "#/$defs/attrs" },
+        "provenance": { "$ref": "#/$defs/provenance" },
+        "derived_by": { "$ref": "#/$defs/id" }
+      }
+    },
+    "edge_array": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/edge" },
+      "uniqueItems": true
+    },
+    "set_expr": {
+      "oneOf": [
+        { "$ref": "#/$defs/set_literal" },
+        { "$ref": "#/$defs/edge_select" },
+        { "$ref": "#/$defs/set_op" },
+        { "$ref": "#/$defs/projection_ref" },
+        { "$ref": "#/$defs/param_ref" }
+      ]
+    },
+    "set_literal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["op", "items"],
+      "properties": {
+        "op": { "const": "literal" },
+        "items": { "$ref": "#/$defs/id_array" }
+      }
+    },
+    "edge_select": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["op", "pivot", "kinds", "pivot_role", "return_role"],
+      "properties": {
+        "op": { "const": "edge_select" },
+        "pivot": { "$ref": "#/$defs/id_or_param" },
+        "kinds": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "pivot_role": { "enum": ["source", "target"] },
+        "return_role": { "enum": ["source", "target"] }
+      }
+    },
+    "set_op": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["op", "args"],
+      "properties": {
+        "op": { "enum": ["union", "intersection", "difference"] },
+        "args": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/set_expr" },
+          "minItems": 2
+        }
+      }
+    },
+    "projection_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["op", "projection"],
+      "properties": {
+        "op": { "const": "projection_ref" },
+        "projection": { "$ref": "#/$defs/id" }
+      }
+    },
+    "param_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["op", "name"],
+      "properties": {
+        "op": { "const": "param" },
+        "name": { "$ref": "#/$defs/param_name" }
+      }
+    },
+    "id_or_param": {
+      "oneOf": [
+        { "$ref": "#/$defs/id" },
+        { "$ref": "#/$defs/param_ref" }
+      ]
+    },
+    "cell_kind": { "enum": ["00", "01", "10", "11"] },
+    "cell_kind_array": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/cell_kind" },
+      "uniqueItems": true
+    },
+    "cells": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["00", "01", "10", "11"],
+      "properties": {
+        "00": { "$ref": "#/$defs/id_array" },
+        "01": { "$ref": "#/$defs/id_array" },
+        "10": { "$ref": "#/$defs/id_array" },
+        "11": { "$ref": "#/$defs/id_array" }
+      }
+    },
+    "tuple": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/id" },
+      "minItems": 1,
+      "maxItems": 8
+    },
+    "tuple_array": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/tuple" },
+      "uniqueItems": true
+    },
+    "relation_cells": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["00", "01", "10", "11"],
+      "properties": {
+        "00": { "$ref": "#/$defs/tuple_array" },
+        "01": { "$ref": "#/$defs/tuple_array" },
+        "10": { "$ref": "#/$defs/tuple_array" },
+        "11": { "$ref": "#/$defs/tuple_array" }
+      }
+    },
+    "relation_expr": {
+      "oneOf": [
+        { "$ref": "#/$defs/relation_literal" },
+        { "$ref": "#/$defs/edge_relation" },
+        { "$ref": "#/$defs/product_expr" },
+        { "$ref": "#/$defs/relation_ref" }
+      ]
+    },
+    "relation_literal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["op", "tuples"],
+      "properties": {
+        "op": { "const": "relation_literal" },
+        "tuples": { "$ref": "#/$defs/tuple_array" }
+      }
+    },
+    "edge_relation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["op", "kind"],
+      "properties": {
+        "op": { "const": "edge_relation" },
+        "kind": { "$ref": "#/$defs/id" }
+      }
+    },
+    "product_expr": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["op", "left", "right"],
+      "properties": {
+        "op": { "const": "product" },
+        "left": { "$ref": "#/$defs/set_or_relation" },
+        "right": { "$ref": "#/$defs/set_or_relation" }
+      }
+    },
+    "relation_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["op", "name"],
+      "properties": {
+        "op": { "const": "ref" },
+        "name": { "$ref": "#/$defs/param_name" }
+      }
+    },
+    "set_or_relation": {
+      "oneOf": [
+        { "$ref": "#/$defs/set_expr" },
+        { "$ref": "#/$defs/relation_expr" }
+      ]
+    },
+    "cover": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "universe", "left", "right"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "enum": ["set-cover", "relation-cover"] },
+        "label": { "type": "string" },
+        "description": { "type": "string" },
+        "arity": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "universe": { "$ref": "#/$defs/set_or_relation" },
+        "left": { "$ref": "#/$defs/set_or_relation" },
+        "right": { "$ref": "#/$defs/set_or_relation" },
+        "cells": {
+          "oneOf": [
+            { "$ref": "#/$defs/cells" },
+            { "$ref": "#/$defs/relation_cells" }
+          ]
+        }
+      }
+    },
+    "cover_array": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/cover" },
+      "uniqueItems": true
+    },
+    "projection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "source", "kind"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "source": { "$ref": "#/$defs/id" },
+        "kind": {
+          "enum": [
+            "cell-union",
+            "tuple-coordinate",
+            "relation-domain",
+            "relation-codomain",
+            "custom-named"
+          ]
+        },
+        "description": { "type": "string" },
+        "cells": { "$ref": "#/$defs/cell_kind_array" },
+        "coordinate": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "projection_array": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/projection" },
+      "uniqueItems": true
+    },
+    "tension_param": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type"],
+      "properties": {
+        "name": { "$ref": "#/$defs/param_name" },
+        "type": { "enum": ["Node", "EdgeKind", "NodeKind", "Set", "Relation"] }
+      }
+    },
+    "let_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value"],
+      "properties": {
+        "name": { "$ref": "#/$defs/param_name" },
+        "value": { "$ref": "#/$defs/set_or_relation" }
+      }
+    },
+    "edge_template": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "target", "kind"],
+      "properties": {
+        "source": { "type": "string" },
+        "target": { "type": "string" },
+        "kind": { "$ref": "#/$defs/id" }
+      }
+    },
+    "cell_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cell", "action"],
+      "properties": {
+        "cell": { "$ref": "#/$defs/cell_kind" },
+        "action": {
+          "enum": [
+            "derive-edge",
+            "record-residue",
+            "report",
+            "stable",
+            "defer",
+            "promote",
+            "boundary"
+          ]
+        },
+        "edge_template": { "$ref": "#/$defs/edge_template" },
+        "residue_kind": { "$ref": "#/$defs/id" },
+        "description": { "type": "string" }
+      }
+    },
+    "tension_program": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lets", "cover"],
+      "properties": {
+        "lets": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/let_binding" }
+        },
+        "cover": { "$ref": "#/$defs/cover" },
+        "actions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/cell_action" }
+        }
+      }
+    },
+    "tension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "disposition", "parameters", "body"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "disposition": {
+          "enum": ["utility", "diagnostic", "audit", "concern", "recognizer"]
+        },
+        "parameters": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/tension_param" },
+          "uniqueItems": true
+        },
+        "body": {
+          "oneOf": [
+            { "$ref": "#/$defs/cover" },
+            { "$ref": "#/$defs/tension_program" }
+          ]
+        }
+      }
+    },
+    "tension_array": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/tension" },
+      "uniqueItems": true
+    },
+    "id_or_tuple": {
+      "oneOf": [
+        { "$ref": "#/$defs/id" },
+        { "$ref": "#/$defs/tuple" }
+      ]
+    },
+    "derivation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "by", "cover", "cell", "produces"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "by": { "$ref": "#/$defs/id" },
+        "cover": { "$ref": "#/$defs/id" },
+        "cell": { "$ref": "#/$defs/cell_kind" },
+        "parameters": { "$ref": "#/$defs/attrs" },
+        "produces": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              { "$ref": "#/$defs/edge" },
+              { "$ref": "#/$defs/node" },
+              { "$ref": "#/$defs/residue" }
+            ]
+          }
+        }
+      }
+    },
+    "derivation_array": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/derivation" },
+      "uniqueItems": true
+    },
+    "residue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "cover", "cell", "subject"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "$ref": "#/$defs/id" },
+        "cover": { "$ref": "#/$defs/id" },
+        "cell": { "$ref": "#/$defs/cell_kind" },
+        "subject": { "$ref": "#/$defs/id_or_tuple" },
+        "action": {
+          "enum": [
+            "promote",
+            "defer",
+            "boundary",
+            "exclude",
+            "extend-scope",
+            "project",
+            "repair",
+            "ignore-with-justification"
+          ]
+        },
+        "justification": { "type": "string" }
+      }
+    },
+    "residue_array": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/residue" },
+      "uniqueItems": true
+    },
+    "cell_expectation": {
+      "oneOf": [
+        { "const": "empty" },
+        { "const": "nonempty" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "min_items": { "type": "integer", "minimum": 0 },
+            "max_items": { "type": "integer", "minimum": 0 }
+          }
+        }
+      ]
+    },
+    "expectation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "cover", "expect"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "cover": { "$ref": "#/$defs/id" },
+        "expect": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "00": { "$ref": "#/$defs/cell_expectation" },
+            "01": { "$ref": "#/$defs/cell_expectation" },
+            "10": { "$ref": "#/$defs/cell_expectation" },
+            "11": { "$ref": "#/$defs/cell_expectation" }
+          }
+        }
+      }
+    },
+    "expectation_array": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/expectation" },
+      "uniqueItems": true
+    }
+  }
+}

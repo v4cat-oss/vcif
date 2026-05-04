@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://v4cat-oss.github.io/vcif/schemas/profiles/vocabulary.schema.json",
+  "title": "VCIF v4cat.vocabulary profile",
+  "description": "Declares node and edge kinds without populating the catalogue. nodes and edges arrays must be empty; vocabulary.node_kinds and vocabulary.edge_kinds carry the payload.",
+  "$ref": "../vcif-1.0.schema.json",
+  "type": "object",
+  "properties": {
+    "kind": { "const": "v4cat.vocabulary" },
+    "nodes": { "type": "array", "maxItems": 0 },
+    "edges": { "type": "array", "maxItems": 0 }
+  }
+}
