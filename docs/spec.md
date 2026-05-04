@@ -367,19 +367,20 @@ grid factors carriers along two orthogonal axes:
   V₄-cover < residue. VCIF's six profiles map onto this axis with
   `v4cat.patch` at the group-faithful root and the others as named
   projections.
-- **Substrate** (horizontal): currently JSON (vcif) and RDF/SHACL/SPARQL
-  ([vcif-rdf][vcif-rdf]).
+- **Substrate** (horizontal): currently JSON (vcif), RDF/SHACL/SPARQL
+  ([vcif-rdf][vcif-rdf]), and tensor/OpenHLO ([vcif-hlo][vcif-hlo]).
 
-Substrates are *substrate-column siblings* — neither canonical, both
+Substrates are *substrate-column siblings* — none canonical, all
 co-projections of v4cat's RISC ISA into a target syntactic substrate.
 Per [v4cat `theory.md` § 15][theory15], v4cat itself sits at the kernel
 cell as the universal; every cell of the grid is a co-projection of
 v4cat parameterised by `(depth, substrate)`.
 
 The cross-substrate parity invariant: a snapshot read from one
-substrate column and round-tripped through v4cat into the other
+substrate column and round-tripped through v4cat into another
 substrate column produces identical catalogue state.
 
 [grid]: https://github.com/v4cat-oss/v4cat/blob/main/cotype/shadow_carrier_grid.md
 [vcif-rdf]: https://github.com/v4cat-oss/vcif-rdf
+[vcif-hlo]: https://github.com/v4cat-oss/vcif-hlo
 [theory15]: https://github.com/v4cat-oss/v4cat/blob/main/src/v4cat/theory.md
