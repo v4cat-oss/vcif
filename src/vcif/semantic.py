@@ -359,6 +359,63 @@ def _rule_14_expectations(doc: dict, idx: _Index, errors: list[SemanticError]) -
             ))
 
 
+def _rule_15_edge_projection_backed_by_cell(
+    doc: dict, idx: _Index, errors: list[SemanticError],
+) -> None:
+    """Geometric-currying invariant: every saturated edge in
+    ``edges[]`` should have a corresponding closed EdgeCell in
+    ``geometric_cells[]`` whose ``role_bindings[]`` carry the
+    edge's source / kind / target.
+
+    The rule is *advisory in the partial-document case*: if the
+    document carries no ``geometric_cells[]`` section, the rule
+    is a no-op (legacy snapshots remain valid). When
+    ``geometric_cells[]`` IS present, every edge MUST be backed
+    by a closed EdgeCell whose three role-bindings match the
+    edge.
+
+    This is the v0.1 v4cat-side implementation of the geometric-
+    currying carrier discipline (cotype shadow:
+    ``shadow_geometric_currying_vcif_carrier.md``).
+    """
+    cells = doc.get('geometric_cells')
+    if not cells:
+        return
+    bindings = doc.get('role_bindings', [])
+    edges = doc.get('edges', [])
+    if not edges:
+        return
+
+    closed_edge_cells = {
+        c['id'] for c in cells
+        if c.get('cell_kind') == 'EdgeCell'
+        and c.get('closure_state') == 'closed'
+    }
+    bindings_by_cell: dict[str, dict[str, str]] = {}
+    for rb in bindings:
+        bindings_by_cell.setdefault(rb['cell'], {})[rb['role']] = rb['occupant']
+
+    for i, edge in enumerate(edges):
+        wanted = (edge['source'], edge['kind'], edge['target'])
+        backed = False
+        for cell_id in closed_edge_cells:
+            rb = bindings_by_cell.get(cell_id, {})
+            if (
+                rb.get('source') == wanted[0]
+                and rb.get('kind')   == wanted[1]
+                and rb.get('target') == wanted[2]
+            ):
+                backed = True
+                break
+        if not backed:
+            errors.append(SemanticError(
+                15,
+                f"edge ({wanted[0]}, {wanted[1]}, {wanted[2]}) has no "
+                f"backing closed EdgeCell with matching role-bindings",
+                f'/edges/{i}',
+            ))
+
+
 # -----------------------------------------------------------------------------
 # Top-level
 # -----------------------------------------------------------------------------
@@ -377,6 +434,7 @@ _RULES = (
     _rule_11_derivations,
     _rule_12_residues,
     _rule_14_expectations,
+    _rule_15_edge_projection_backed_by_cell,
 )
 
 

@@ -38,7 +38,11 @@
     "tensions":     { "$ref": "#/$defs/tension_array" },
     "derivations":  { "$ref": "#/$defs/derivation_array" },
     "residues":     { "$ref": "#/$defs/residue_array" },
-    "expectations": { "$ref": "#/$defs/expectation_array" }
+    "expectations": { "$ref": "#/$defs/expectation_array" },
+    "geometric_cells":      { "$ref": "#/$defs/geometric_cell_array" },
+    "role_bindings":        { "$ref": "#/$defs/role_binding_array" },
+    "boundaries":           { "$ref": "#/$defs/boundary_array" },
+    "path_presentations":   { "$ref": "#/$defs/path_presentation_array" }
   },
   "$defs": {
     "id": {
@@ -667,6 +671,70 @@
     "expectation_array": {
       "type": "array",
       "items": { "$ref": "#/$defs/expectation" },
+      "uniqueItems": true
+    },
+    "geometric_cell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "cell_kind"],
+      "properties": {
+        "id":            { "$ref": "#/$defs/id" },
+        "cell_kind":     { "$ref": "#/$defs/id" },
+        "closure_state": { "enum": ["open", "boundary-closed", "closed"] }
+      }
+    },
+    "geometric_cell_array": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/geometric_cell" },
+      "uniqueItems": true
+    },
+    "role_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cell", "role", "occupant"],
+      "properties": {
+        "cell":          { "$ref": "#/$defs/id" },
+        "role":          { "enum": ["source", "kind", "target", "self"] },
+        "occupant":      { "$ref": "#/$defs/id" },
+        "closure_state": { "enum": ["open", "closed"] }
+      }
+    },
+    "role_binding_array": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/role_binding" },
+      "uniqueItems": true
+    },
+    "boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cell", "closed"],
+      "properties": {
+        "cell":   { "$ref": "#/$defs/id" },
+        "closed": { "type": "boolean" }
+      }
+    },
+    "boundary_array": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/boundary" },
+      "uniqueItems": true
+    },
+    "path_presentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "path", "steps"],
+      "properties": {
+        "id":     { "$ref": "#/$defs/id" },
+        "path":   { "$ref": "#/$defs/id" },
+        "steps":  {
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "orientation": { "enum": ["forward", "reverse"] }
+      }
+    },
+    "path_presentation_array": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/path_presentation" },
       "uniqueItems": true
     }
   }
